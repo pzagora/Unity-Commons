@@ -2,7 +2,7 @@
 using System;
 using TMPro;
 using UnityEditor;
-using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Commons.Editor
 {
@@ -13,70 +13,31 @@ namespace Commons.Editor
 
         private void OnEnable()
         {
-            var tmpEditorType = Type.GetType(
-                "TMPro.EditorUtilities.TMP_EditorPanelUI, Unity.TextMeshPro.Editor"
-            );
-
-            if (tmpEditorType != null)
-                _internalEditor = CreateEditor(target, tmpEditorType);
+            var type = Type.GetType("TMPro.EditorUtilities.TMP_EditorPanelUI, Unity.TextMeshPro.Editor");
+            if (type != null)
+                _internalEditor = CreateEditor(target, type);
         }
 
-        public override void OnInspectorGUI()
+        public override VisualElement CreateInspectorGUI()
         {
             var text = (TextMeshProUGUI)target;
-
-            if (DrawStyleLinkedTools(text) || TMPInspectorToolRegistry.Draw(text))
+            var root = InspectorLayout.Create();
+            var tools = InspectorLayout.AddSection(root, "Text Tools");
+            tools.Add(InspectorLayout.ActionButton("Convert to StyleLinkedTMP",
+                () => TMPConversionUtility.Convert<StyleLinkedTMP>(text, "Convert to StyleLinkedTMP"), primary: true));
+            TMPInspectorToolRegistry.AddActions(tools, text);
+            if (_internalEditor == null)
+                root.Add(new HelpBox("Could not find TMP_EditorPanelUI. Showing the default inspector.", HelpBoxMessageType.Warning));
+            root.Add(new IMGUIContainer(() =>
             {
-                GUIUtility.ExitGUI();
-                return;
-            }
-
-            EditorGUILayout.Space();
-
-            if (_internalEditor != null)
-            {
-                _internalEditor.OnInspectorGUI();
-            }
-            else
-            {
-                EditorGUILayout.HelpBox(
-                    "Could not find TMP_EditorPanelUI. Showing the default inspector.",
-                    MessageType.Warning
-                );
-                DrawDefaultInspector();
-            }
-        }
-
-        private static bool DrawStyleLinkedTools(TextMeshProUGUI text)
-        {
-            var buttonStyle = new GUIStyle(GUI.skin.button)
-            {
-                fontSize = 14,
-                fixedHeight = 40,
-                fontStyle = FontStyle.Bold
-            };
-
-            var originalColor = GUI.backgroundColor;
-            GUI.backgroundColor = Color.green;
-
-            var converted = false;
-
-            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-            GUILayout.Label("Style-Linked Text", EditorStyles.boldLabel);
-
-            if (GUILayout.Button("Convert to StyleLinkedTMP", buttonStyle))
-            {
-                TMPConversionUtility.Convert<StyleLinkedTMP>(
-                    text,
-                    "Convert to StyleLinkedTMP"
-                );
-                converted = true;
-            }
-
-            EditorGUILayout.EndVertical();
-            GUI.backgroundColor = originalColor;
-            EditorGUILayout.Space();
-            return converted;
+                if (target == null)
+                    return;
+                if (_internalEditor != null)
+                    _internalEditor.OnInspectorGUI();
+                else
+                    DrawDefaultInspector();
+            }));
+            return root;
         }
 
         private void OnDisable()

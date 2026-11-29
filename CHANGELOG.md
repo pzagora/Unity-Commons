@@ -2,6 +2,13 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this package adheres to Semantic Versioning.
 
+## [4.1.3]
+
+### Fixed
+
+- Finish the shared inspector styling for collection controls, tooltips, dropdowns and resizable settings pages.
+- Restyle Safe Area, text presets and the TMP font atlas and conversion tools.
+
 ## [4.1.2]
 
 ### Fixed

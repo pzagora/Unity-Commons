@@ -1,7 +1,8 @@
 #if UNITY_EDITOR && !ZAGORA_UNITEXT
 using System;
 using UnityEditor;
-using UnityEngine;
+using UnityEditor.UIElements;
+using UnityEngine.UIElements;
 
 namespace Commons.Editor
 {
@@ -10,105 +11,74 @@ namespace Commons.Editor
     public class StyleLinkedTMPEditor : UnityEditor.Editor
     {
         private UnityEditor.Editor _internalTMPInspector;
-        private StyleLinkedTMP _styleLinked;
-        private SerializedProperty _fontSettingProp;
-        private SerializedProperty _numericTextPresetProp;
 
-        protected virtual bool ShowNumericFormatting
-            => true;
+        protected virtual bool ShowNumericFormatting => true;
 
         private void OnEnable()
         {
-            _styleLinked = (StyleLinkedTMP)target;
-            _fontSettingProp = serializedObject.FindProperty("fontSetting");
-            _numericTextPresetProp = serializedObject.FindProperty("numericTextPreset");
-
-            var tmpEditorType = Type.GetType("TMPro.EditorUtilities.TMP_EditorPanelUI, Unity.TextMeshPro.Editor");
-            if (tmpEditorType != null)
-            {
-                _internalTMPInspector = CreateEditor(target, tmpEditorType);
-            }
+            var type = Type.GetType("TMPro.EditorUtilities.TMP_EditorPanelUI, Unity.TextMeshPro.Editor");
+            if (type != null)
+                _internalTMPInspector = CreateEditor(targets, type);
         }
 
-        public override void OnInspectorGUI()
+        public override VisualElement CreateInspectorGUI()
         {
-            serializedObject.Update();
-
-            DrawFontSettingUI();
+            var root = InspectorLayout.Create();
+            var font = InspectorLayout.AddSection(root, "Font Setting");
+            var fontPreset = serializedObject.FindProperty("fontSetting");
+            var fontField = InspectorLayout.Field(fontPreset);
+            font.Add(fontField);
+            var apply = InspectorLayout.ActionButton("Apply", null);
+            apply.clicked += ApplyFonts;
+            font.Add(apply);
+            fontField.RegisterValueChangeCallback(_ => ApplyFonts());
+            font.schedule.Execute(RefreshFont).Every(250);
+            RefreshFont();
 
             if (ShowNumericFormatting)
-                DrawNumericTextPresetUI();
-
-            serializedObject.ApplyModifiedProperties();
-
-            if (_internalTMPInspector != null)
             {
-                _internalTMPInspector.OnInspectorGUI();
-            }
-            else
-            {
-                EditorGUILayout.HelpBox("TMP Editor not found. Falling back to default inspector.", MessageType.Warning);
-                DrawDefaultInspector();
-            }
-        }
-
-        private void DrawNumericTextPresetUI()
-        {
-            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-            EditorGUILayout.LabelField("Numeric Formatting", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(_numericTextPresetProp, GUIContent.none);
-
-            if (_numericTextPresetProp.objectReferenceValue == null)
-            {
-                EditorGUILayout.HelpBox(
-                    "Optional. Normal and localized string bindings ignore numeric formatting.",
-                    MessageType.Info
-                );
+                var numeric = InspectorLayout.AddSection(root, "Numeric Formatting");
+                numeric.Add(InspectorLayout.Field(serializedObject.FindProperty("numericTextPreset")));
+                numeric.Add(InspectorLayout.Hint("Optional. Normal and localized string bindings ignore numeric formatting."));
             }
 
-            EditorGUILayout.EndVertical();
-            EditorGUILayout.Space();
-        }
-
-        private void DrawFontSettingUI()
-        {
-            var styleLinked = (StyleLinkedTMP)target;
-
-            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-            EditorGUILayout.LabelField("Font Setting", EditorStyles.boldLabel);
-
-            EditorGUILayout.BeginHorizontal();
-
-            EditorGUI.BeginChangeCheck();
-            EditorGUILayout.PropertyField(_fontSettingProp, GUIContent.none);
-            if (EditorGUI.EndChangeCheck())
+            if (_internalTMPInspector == null)
+                root.Add(new HelpBox("TMP Editor not found. Falling back to default inspector.", HelpBoxMessageType.Warning));
+            root.Add(new IMGUIContainer(() =>
             {
-                serializedObject.ApplyModifiedProperties();
-                styleLinked.ApplyFont();
-                EditorUtility.SetDirty(styleLinked);
-            }
+                if (_internalTMPInspector != null)
+                    _internalTMPInspector.OnInspectorGUI();
+                else
+                    DrawDefaultInspector();
+            }));
+            return root;
 
-            if (styleLinked.FontSetting != null && styleLinked.font != styleLinked.FontSetting.fontAsset)
+            void ApplyFonts()
             {
-                if (GUILayout.Button("Apply", GUILayout.Width(60)))
+                foreach (var item in targets)
                 {
-                    styleLinked.ApplyFont();
-                    EditorUtility.SetDirty(styleLinked);
+                    if (item is not StyleLinkedTMP text)
+                        continue;
+                    text.ApplyFont();
+                    EditorUtility.SetDirty(text);
                 }
+                RefreshFont();
             }
 
-            EditorGUILayout.EndHorizontal();
-            EditorGUILayout.EndVertical();
-
-            EditorGUILayout.Space();
+            void RefreshFont()
+            {
+                var showApply = false;
+                foreach (var item in targets)
+                    if (item is StyleLinkedTMP text && text.FontSetting != null && text.font != text.FontSetting.fontAsset)
+                        showApply = true;
+                apply.style.display = showApply ? DisplayStyle.Flex : DisplayStyle.None;
+            }
         }
 
         private void OnDisable()
         {
             if (_internalTMPInspector != null)
-            {
                 DestroyImmediate(_internalTMPInspector);
-            }
         }
     }
 }

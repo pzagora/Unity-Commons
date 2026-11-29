@@ -4,8 +4,10 @@ using System.IO;
 using System.Linq;
 using TMPro;
 using UnityEditor;
+using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.TextCore.LowLevel;
+using UnityEngine.UIElements;
 
 namespace Commons.Editor
 {
@@ -91,175 +93,90 @@ namespace Commons.Editor
             GetWindow<TextBakerCJK>("Font Atlas Generator");
         }
 
-        private void OnGUI()
+        private void CreateGUI()
         {
-            GUILayout.Label("Font Atlas Generator", EditorStyles.boldLabel);
+            var scroll = InspectorLayout.AddSettingsScrollView(rootVisualElement);
+            var root = InspectorLayout.Create(projectSettings: true);
+            scroll.Add(root);
 
-            _targetFont = (Font)EditorGUILayout.ObjectField("Target Font", _targetFont, typeof(Font), false);
+            var font = InspectorLayout.AddSection(root, "Font Atlas Generator");
+            var target = InspectorLayout.AlignField(new ObjectField("Target Font") { objectType = typeof(Font), value = _targetFont });
+            target.RegisterValueChangedCallback(evt => _targetFont = evt.newValue as Font);
+            font.Add(target);
+            var languages = InspectorLayout.AddSection(root, "Languages");
+            var cjk = InspectorLayout.AddSection(root, "CJK Options");
+            var korean = InspectorLayout.AddSection(root, "Korean Options");
+            var japanese = InspectorLayout.AddSection(root, "Japanese Options");
+            var chinese = InspectorLayout.AddSection(root, "Chinese Options");
+            AddToggle(languages, "Chinese", _includeChinese, value => { _includeChinese = value; Refresh(); });
+            AddToggle(languages, "Japanese", _includeJapanese, value => { _includeJapanese = value; Refresh(); });
+            AddToggle(languages, "Korean", _includeKorean, value => { _includeKorean = value; Refresh(); });
 
-            GUILayout.Space(10);
-            GUILayout.Label("Languages", EditorStyles.boldLabel);
-            _includeChinese = EditorGUILayout.Toggle("Chinese", _includeChinese);
-            _includeJapanese = EditorGUILayout.Toggle("Japanese", _includeJapanese);
-            _includeKorean = EditorGUILayout.Toggle("Korean", _includeKorean);
+            AddToggle(cjk, "CJK Unified Ideographs", _includeCjkUnified, value => _includeCjkUnified = value);
+            AddToggle(cjk, "CJK Unified Ideographs Extension B", _includeCjkExtensionB, value => _includeCjkExtensionB = value);
+            AddToggle(cjk, "CJK Compatibility Ideographs", _includeCjkCompatibility, value => _includeCjkCompatibility = value);
+            AddToggle(cjk, "CJK Compatibility Ideographs Supplement", _includeCjkCompatibilitySupplement, value => _includeCjkCompatibilitySupplement = value);
+            AddToggle(cjk, "CJK Radicals Supplement", _includeCjkRadicals, value => _includeCjkRadicals = value);
 
-            // CJK
-            if (_includeChinese || _includeJapanese || _includeKorean)
+            AddToggle(korean, "KS-1001 (B0A0-C8FF)", _includeKs1001, value => _includeKs1001 = value);
+            AddToggle(korean, "Full Hangul (AC00-D7A3)", _includeFullHangul, value => _includeFullHangul = value);
+            AddToggle(korean, "Hangul Jamo (1100-11FF)", _includeHangulJamo, value => _includeHangulJamo = value);
+            AddToggle(korean, "Hangul Compatibility Jamo (3130-318F)", _includeHangulCompatibilityJamo, value => _includeHangulCompatibilityJamo = value);
+            AddToggle(korean, "Hangul Jamo Extended-A (A960-A97F)", _includeHangulJamoExtendedA, value => _includeHangulJamoExtendedA = value);
+            AddToggle(korean, "Hangul Jamo Extended-B (D7B0-D7FF)", _includeHangulJamoExtendedB, value => _includeHangulJamoExtendedB = value);
+
+            AddToggle(japanese, "Hiragana (3040-309F)", _includeHiragana, value => _includeHiragana = value);
+            AddToggle(japanese, "Katakana (30A0-30FF)", _includeKatakana, value => _includeKatakana = value);
+            AddToggle(japanese, "Katakana Phonetic Extensions (31F0-31FF)", _includeKatakanaPhoneticExt, value => _includeKatakanaPhoneticExt = value);
+
+            var common = new InspectorDropdown("Common Characters");
+            common.SetOptions(new[] { new InspectorDropdown.Option("None"), new InspectorDropdown.Option("3,500"), new InspectorDropdown.Option("7,000") },
+                _includeCommon3500 ? 1 : _includeCommon7000 ? 2 : 0);
+            common.RegisterValueChangedCallback(evt =>
             {
-                DrawCjkOptions();
-            }
+                _includeCommon3500 = evt.newValue == 1;
+                _includeCommon7000 = evt.newValue == 2;
+            });
+            chinese.Add(common);
 
-            // Korean
-            if (_includeKorean)
+            var output = InspectorLayout.AddSection(root, "Output Settings");
+            var folder = InspectorLayout.AlignField(new TextField("Output Folder Path") { value = _outputFolderPath });
+            folder.RegisterValueChangedCallback(evt => _outputFolderPath = evt.newValue);
+            output.Add(folder);
+            output.Add(InspectorLayout.ActionButton("Browse", () =>
             {
-                DrawKoreanOptions();
-            }
+                var selected = EditorUtility.OpenFolderPanel("Select Output Folder", Application.dataPath, "");
+                if (string.IsNullOrEmpty(selected))
+                    return;
 
-            // Japanese
-            if (_includeJapanese)
+                folder.value = selected.StartsWith(Application.dataPath)
+                    ? "Assets" + selected.Substring(Application.dataPath.Length) : selected;
+            }));
+            var file = InspectorLayout.AlignField(new TextField("Output File Name") { value = _outputFileName });
+            file.RegisterValueChangedCallback(evt => _outputFileName = evt.newValue);
+            output.Add(file);
+            AddToggle(output, "Output Missing Characters as TXT File", _outputMissingCharactersAsTxtFile, value => _outputMissingCharactersAsTxtFile = value);
+            output.Add(InspectorLayout.ActionButton("Generate Font Atlas", GenerateAtlases, primary: true));
+            Refresh();
+
+            void Refresh()
             {
-                DrawJapaneseOptions();
-            }
-
-            if (_includeChinese)
-            {
-                DrawChineseOptions();
-            }
-
-            GUILayout.Space(10);
-            GUILayout.Label("Output Settings", EditorStyles.boldLabel);
-
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.PrefixLabel("Output Folder");
-            if (GUILayout.Button("Browse", GUILayout.Width(60)))
-            {
-                string selectedPath = EditorUtility.OpenFolderPanel("Select Output Folder", Application.dataPath, "");
-                if (!string.IsNullOrEmpty(selectedPath))
-                {
-                    // Absolute path to relative path
-                    if (selectedPath.StartsWith(Application.dataPath))
-                    {
-                        selectedPath = "Assets" + selectedPath.Substring(Application.dataPath.Length);
-                    }
-
-                    _outputFolderPath = selectedPath;
-                }
-            }
-
-            EditorGUILayout.EndHorizontal();
-
-            _outputFolderPath = EditorGUILayout.TextField("Output Folder Path", _outputFolderPath);
-            _outputFileName = EditorGUILayout.TextField("Output File Name", _outputFileName);
-
-            _outputMissingCharactersAsTxtFile = EditorGUILayout.Toggle("Output Missing Characters as TXT File",
-                _outputMissingCharactersAsTxtFile);
-
-            GUILayout.Space(20);
-            if (GUILayout.Button("Generate Font Atlas"))
-            {
-                GenerateAtlases();
+                SetVisible(cjk, _includeChinese || _includeJapanese || _includeKorean);
+                SetVisible(korean, _includeKorean);
+                SetVisible(japanese, _includeJapanese);
+                SetVisible(chinese, _includeChinese);
             }
         }
 
-        private void DrawChineseOptions()
+        private static void SetVisible(VisualElement section, bool visible)
+            => section.parent.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+
+        private static void AddToggle(VisualElement section, string label, bool value, System.Action<bool> changed)
         {
-            GUILayout.Space(10);
-            GUILayout.Label("Chinese Options", EditorStyles.boldLabel);
-
-            EditorGUILayout.BeginHorizontal();
-            _includeCommon3500 = GUILayout.Toggle(_includeCommon3500, "Common 3500 Characters", "Radio");
-            if (_includeCommon3500) _includeCommon7000 = false;
-            EditorGUILayout.EndHorizontal();
-
-            EditorGUILayout.BeginHorizontal();
-            _includeCommon7000 = GUILayout.Toggle(_includeCommon7000, "Common 7000 Characters", "Radio");
-            if (_includeCommon7000) _includeCommon3500 = false;
-            EditorGUILayout.EndHorizontal();
-        }
-
-        private void DrawJapaneseOptions()
-        {
-            GUILayout.Space(10);
-            GUILayout.Label("Japanese Options", EditorStyles.boldLabel);
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField("Hiragana (3040-309F)", GUILayout.Width(300));
-            _includeHiragana = EditorGUILayout.Toggle(_includeHiragana);
-            EditorGUILayout.EndHorizontal();
-
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField("Katakana (30A0-30FF)", GUILayout.Width(300));
-            _includeKatakana = EditorGUILayout.Toggle(_includeKatakana);
-            EditorGUILayout.EndHorizontal();
-
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField("Katakana Phonetic Extensions (31F0-31FF)", GUILayout.Width(300));
-            _includeKatakanaPhoneticExt = EditorGUILayout.Toggle(_includeKatakanaPhoneticExt);
-            EditorGUILayout.EndHorizontal();
-        }
-
-        private void DrawKoreanOptions()
-        {
-            GUILayout.Space(10);
-            GUILayout.Label("Korean Options", EditorStyles.boldLabel);
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField("KS-1001 (B0A0-C8FF)", GUILayout.Width(300));
-            _includeKs1001 = EditorGUILayout.Toggle(_includeKs1001);
-            EditorGUILayout.EndHorizontal();
-
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField("Full Hangul (AC00-D7A3)", GUILayout.Width(300));
-            _includeFullHangul = EditorGUILayout.Toggle(_includeFullHangul);
-            EditorGUILayout.EndHorizontal();
-
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField("Hangul Jamo (1100-11FF)", GUILayout.Width(300));
-            _includeHangulJamo = EditorGUILayout.Toggle(_includeHangulJamo);
-            EditorGUILayout.EndHorizontal();
-
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField("Hangul Compatibility Jamo (3130-318F)", GUILayout.Width(300));
-            _includeHangulCompatibilityJamo = EditorGUILayout.Toggle(_includeHangulCompatibilityJamo);
-            EditorGUILayout.EndHorizontal();
-
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField("Hangul Jamo Extended-A (A960-A97F)", GUILayout.Width(300));
-            _includeHangulJamoExtendedA = EditorGUILayout.Toggle(_includeHangulJamoExtendedA);
-            EditorGUILayout.EndHorizontal();
-
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField("Hangul Jamo Extended-B (D7B0-D7FF)", GUILayout.Width(300));
-            _includeHangulJamoExtendedB = EditorGUILayout.Toggle(_includeHangulJamoExtendedB);
-            EditorGUILayout.EndHorizontal();
-        }
-
-        private void DrawCjkOptions()
-        {
-            GUILayout.Space(10);
-            GUILayout.Label("CJK Options", EditorStyles.boldLabel);
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField("CJK Unified Ideographs", GUILayout.Width(300));
-            _includeCjkUnified = EditorGUILayout.Toggle(_includeCjkUnified);
-            EditorGUILayout.EndHorizontal();
-
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField("CJK Unified Ideographs Extension B", GUILayout.Width(300));
-            _includeCjkExtensionB = EditorGUILayout.Toggle(_includeCjkExtensionB);
-            EditorGUILayout.EndHorizontal();
-
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField("CJK Compatibility Ideographs", GUILayout.Width(300));
-            _includeCjkCompatibility = EditorGUILayout.Toggle(_includeCjkCompatibility);
-            EditorGUILayout.EndHorizontal();
-
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField("CJK Compatibility Ideographs Supplement", GUILayout.Width(300));
-            _includeCjkCompatibilitySupplement = EditorGUILayout.Toggle(_includeCjkCompatibilitySupplement);
-            EditorGUILayout.EndHorizontal();
-
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField("CJK Radicals Supplement", GUILayout.Width(300));
-            _includeCjkRadicals = EditorGUILayout.Toggle(_includeCjkRadicals);
-            EditorGUILayout.EndHorizontal();
+            var toggle = InspectorLayout.AlignField(new Toggle(label) { value = value });
+            toggle.AddToClassList("zagora-checkbox");
+            toggle.RegisterValueChangedCallback(evt => changed(evt.newValue));
+            section.Add(toggle);
         }
 
         private void GenerateAtlases()

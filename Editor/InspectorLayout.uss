@@ -94,8 +94,15 @@
     text-overflow: ellipsis;
 }
 
+.zagora-inspector .zagora-section__rail.unity-button:hover,
+.zagora-inspector .zagora-section__rail.unity-button:focus,
+.zagora-inspector .zagora-section__rail.unity-button:active {
+    background-color: var(--zagora-control);
+}
+
 .zagora-inspector .zagora-section__rail.unity-button:hover > .zagora-section__title,
-.zagora-inspector .zagora-section__rail.unity-button:focus > .zagora-section__title {
+.zagora-inspector .zagora-section__rail.unity-button:focus > .zagora-section__title,
+.zagora-inspector .zagora-section__rail.unity-button:active > .zagora-section__title {
     color: var(--zagora-accent);
 }
 
@@ -316,11 +323,6 @@
 
 .zagora-inspector--settings > .zagora-section--animated.zagora-section--collapsed > .zagora-section__viewport {
     margin-left: 0;
-}
-
-.zagora-inspector .zagora-section--animated > .zagora-section__rail.unity-button:hover,
-.zagora-inspector .zagora-section--animated > .zagora-section__rail.unity-button:focus {
-    background-color: var(--zagora-hover);
 }
 
 .zagora-inspector .zagora-section__arrow {

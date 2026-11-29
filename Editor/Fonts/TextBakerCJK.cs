@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+#if UNITY_EDITOR && !ZAGORA_UNITEXT
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;

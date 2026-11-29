@@ -1,4 +1,3 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,23 +21,17 @@ namespace Commons
                 ReplaceShaderForEditor(renderer.sharedMaterials);
             }
 
-            var tmpTexts = gameObject.GetComponentsInChildren<TextMeshProUGUI>(true);
-            foreach (var tmp in tmpTexts)
-            {
-                ReplaceShaderForEditor(tmp.material);
-                ReplaceShaderForEditor(tmp.materialForRendering);
-            }
-            
             var spritesRenderers = gameObject.GetComponentsInChildren<SpriteRenderer>(true);
             foreach (var spriteRenderer in spritesRenderers)
             {
                 ReplaceShaderForEditor(spriteRenderer.sharedMaterials);
             }
 
-            var images = gameObject.GetComponentsInChildren<Image>(true);
-            foreach (var image in images)
+            var graphics = gameObject.GetComponentsInChildren<Graphic>(true);
+            foreach (var graphic in graphics)
             {
-                ReplaceShaderForEditor(image.material);
+                ReplaceShaderForEditor(graphic.material);
+                ReplaceShaderForEditor(graphic.materialForRendering);
             }
             
             var particleSystemRenderers = gameObject.GetComponentsInChildren<ParticleSystemRenderer>(true);

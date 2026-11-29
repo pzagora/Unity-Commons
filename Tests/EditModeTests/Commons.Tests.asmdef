@@ -21,6 +21,12 @@
     "defineConstraints": [
         "UNITY_INCLUDE_TESTS"
     ],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "media.lightside.unitext",
+            "expression": "",
+            "define": "ZAGORA_UNITEXT"
+        }
+    ],
     "noEngineReferences": false
 }

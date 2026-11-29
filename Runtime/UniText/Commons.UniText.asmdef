@@ -1,0 +1,25 @@
+{
+    "name": "Commons.UniText",
+    "rootNamespace": "Commons",
+    "references": [
+        "Commons",
+        "LightSide.UniText"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "ZAGORA_UNITEXT"
+    ],
+    "versionDefines": [
+        {
+            "name": "media.lightside.unitext",
+            "expression": "",
+            "define": "ZAGORA_UNITEXT"
+        }
+    ],
+    "noEngineReferences": false
+}

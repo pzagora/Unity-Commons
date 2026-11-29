@@ -1,3 +1,4 @@
+#if !ZAGORA_UNITEXT
 using System;
 using TMPro;
 using UnityEditor;
@@ -85,3 +86,4 @@ namespace Commons.Editor
         }
     }
 }
+#endif

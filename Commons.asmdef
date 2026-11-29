@@ -20,6 +20,11 @@
             "name": "com.zagoradev.unity.reporter",
             "expression": "",
             "define": "PACKAGE_REPORTER"
+        },
+        {
+            "name": "media.lightside.unitext",
+            "expression": "",
+            "define": "ZAGORA_UNITEXT"
         }
     ],
     "noEngineReferences": false

@@ -1,10 +1,13 @@
+#if !ZAGORA_UNITEXT
 using TMPro;
+#endif
 using UnityEngine.UI;
 
 namespace Commons
 {
     public static class TextExtensions
     {
+#if !ZAGORA_UNITEXT
         /// <summary>
         /// Clears TMP_Text.text value of a given input.
         /// </summary>
@@ -13,6 +16,7 @@ namespace Commons
         {
             input.text = string.Empty;
         }
+#endif
         
         /// <summary>
         /// Clears Text.text value of a given input.

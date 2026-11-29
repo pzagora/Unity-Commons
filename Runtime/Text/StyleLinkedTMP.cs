@@ -1,3 +1,4 @@
+#if !ZAGORA_UNITEXT
 using TMPro;
 using UnityEngine;
 
@@ -89,3 +90,4 @@ namespace Commons
         }
     }
 }
+#endif

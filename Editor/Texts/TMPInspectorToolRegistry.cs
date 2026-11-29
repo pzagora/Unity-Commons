@@ -1,3 +1,4 @@
+#if !ZAGORA_UNITEXT
 using System;
 using System.Collections.Generic;
 using TMPro;
@@ -40,3 +41,4 @@ namespace Commons.Editor
         }
     }
 }
+#endif

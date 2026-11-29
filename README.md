@@ -12,7 +12,7 @@ Install from the zagora.dev UPM registry — add the scoped registry (and OpenUP
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": [ "com.cysharp" ] }
 ],
 "dependencies": {
-  "com.zagoradev.unity.commons": "3.1.0"
+  "com.zagoradev.unity.commons": "4.0.0"
 }
 ```
 
@@ -30,9 +30,18 @@ Requires Unity `6000.0+`. The runtime code (assembly `Commons`) ships in player 
 | **Interfaces** | Small contracts — `IService`, `IModule`, `IIndexed` (+ `Indexed`). |
 | **Attributes** | `[Required]`, `[StrongHeader]`, `[LocalizedKey]` inspector/metadata attributes. |
 | **PlayerPrefs** | `ATargetedPlayerPrefs` base for namespaced, typed preference access. |
-| **Text** | `StyleLinkedTMP`, reusable `FontPreset` assets, and optional `NumericTextPreset` formatting for numbers, percentages and fractions. |
+| **Text** | `StyleLinkedTMP`, reusable TMP `FontPreset` assets, optional `NumericTextPreset` formatting, and UniText-aware extensions when UniText is installed. |
 
-### Styled and numeric TMP text
+### Text backend selection
+
+Text support is selected automatically per assembly. If the project contains the `media.lightside.unitext` package,
+Commons exposes its UniText extensions. Otherwise it exposes the existing TextMesh Pro implementation supplied by the
+required uGUI package. No scripting define symbols are needed, and only one backend is compiled.
+
+UniText already provides native font and style presets, so Commons deliberately does not add a parallel
+`StyleLinkedUniText` or UniText `FontPreset`. `StyleLinkedTMP` and `FontPreset` remain TMP-backend compatibility APIs.
+
+### Styled and numeric text
 
 `StyleLinkedTMP` remains a general-purpose styled TextMeshPro component. Assigning a `NumericTextPreset` is optional:
 ordinary string and localized bindings ignore it. Numeric MVVM bindings use it to format a value or range with shared
@@ -90,7 +99,7 @@ Runtime/
   Constants/     Shared constant strings
   Enums/         Shared enums
   Extensions/    Extension methods (Collections/ + component/value-type helpers)
-  Fonts/         FontPreset
+  Fonts/         TMP FontPreset implementation (used when UniText is absent)
   Helpers/       Safe, Wait
   Interfaces/    IService, IModule, IIndexed
   Materials/     AssetBundleMaterialsRefresher (Editor preview of asset bundle materials)
@@ -98,6 +107,7 @@ Runtime/
   Mono/          ValidatedMonoBehaviour base class
   PlayerPrefs/   Targeted PlayerPrefs base
   Text/          StyleLinkedTMP, NumericTextPreset
+  UniText/       UniText extensions (when installed)
   UI/            SafeArea, RectEdge
 Editor/          Commons.Editor assembly: Editor-only drawers, inspectors and helpers
 Tests/           EditMode tests

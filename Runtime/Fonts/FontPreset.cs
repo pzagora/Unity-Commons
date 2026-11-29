@@ -1,3 +1,4 @@
+#if !ZAGORA_UNITEXT
 using TMPro;
 using UnityEngine;
 
@@ -9,3 +10,4 @@ namespace Commons
         [Required] public TMP_FontAsset fontAsset;
     }
 }
+#endif

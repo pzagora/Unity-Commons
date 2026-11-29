@@ -1,3 +1,4 @@
+#if !ZAGORA_UNITEXT
 using Commons.Editor;
 using NUnit.Framework;
 using TMPro;
@@ -47,3 +48,4 @@ namespace Commons.Tests
         }
     }
 }
+#endif

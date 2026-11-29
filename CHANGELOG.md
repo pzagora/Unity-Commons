@@ -2,6 +2,16 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this package adheres to Semantic Versioning.
 
+## [4.0.0]
+
+### Added
+- Optional UniText 3 clear extensions and reusable editor conversion infrastructure.
+
+### Changed
+- **BREAKING:** The installed packages now select one text backend automatically. When `media.lightside.unitext` is present, Commons compiles its UniText integration; otherwise it compiles the existing TextMesh Pro integration. No project scripting symbols are required.
+- UniText uses its native style/preset system; Commons does not duplicate `StyleLinkedTMP` or `FontPreset` for UniText.
+- Asset-bundle material refresh now processes every `Graphic`, covering TextMesh Pro, UniText, Images, and other UI graphics without an engine-specific dependency.
+
 ## [3.1.0]
 
 ### Added

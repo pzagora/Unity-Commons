@@ -2,6 +2,12 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this package adheres to Semantic Versioning.
 
+## [4.1.4]
+
+### Fixed
+
+- Animate all inspector foldouts and use the shared spacing without Unity’s extra outer margins.
+
 ## [4.1.3]
 
 ### Fixed

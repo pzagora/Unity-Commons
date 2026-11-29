@@ -11,7 +11,7 @@ namespace Commons.Editor
     public static class InspectorLayout
     {
         private const string StylePath = "Packages/com.zagoradev.unity.commons/Editor/InspectorLayout.uss";
-        private static readonly ConditionalWeakTable<VisualElement, CollectionDisclosure> EntryDisclosures = new();
+        private static readonly ConditionalWeakTable<VisualElement, CollectionDisclosure> FoldoutDisclosures = new();
 
         public enum ActionTone
         {
@@ -45,18 +45,17 @@ namespace Commons.Editor
             if (stylesheet != null)
                 root.styleSheets.Add(stylesheet);
 
+            root.RegisterCallback<ChangeEvent<bool>>(AnimateFoldoutChange);
             AddTooltips(root);
             return root;
         }
 
-        public static VisualElement AddSection(VisualElement root, string title, string preferenceKey = null)
-            => AddSection(root, title, preferenceKey, animated: false);
-
         public static VisualElement AddFoldoutSection(VisualElement root, string title, string preferenceKey)
-            => AddSection(root, title, preferenceKey, animated: true);
+            => AddSection(root, title, preferenceKey);
 
-        private static VisualElement AddSection(VisualElement root, string title, string preferenceKey, bool animated)
+        public static VisualElement AddSection(VisualElement root, string title, string preferenceKey = null)
         {
+            var animated = preferenceKey != null;
             var horizontalHeader = root.ClassListContains("zagora-inspector--settings");
             var section = new VisualElement();
             section.AddToClassList("zagora-section");
@@ -220,6 +219,25 @@ namespace Commons.Editor
             return field;
         }
 
+        public static void AnimateFoldout(Foldout foldout)
+        {
+            foldout.RegisterValueChangedCallback(evt =>
+            {
+                if (evt.target == foldout)
+                    AnimateFoldoutChange(evt);
+            });
+        }
+
+        private static void AnimateFoldoutChange(ChangeEvent<bool> evt)
+        {
+            if (evt.target is not Foldout foldout)
+                return;
+
+            var body = foldout.contentContainer;
+            var disclosure = FoldoutDisclosures.GetValue(body, element => new CollectionDisclosure(element, evt.previousValue));
+            disclosure.SetExpanded(evt.newValue, animate: true);
+        }
+
         public static VisualElement ArrayField(
             SerializedProperty property, string label = null,
             Func<SerializedProperty, int, VisualElement> createEntry = null,
@@ -299,15 +317,7 @@ namespace Commons.Editor
                 row.AddToClassList("zagora-list-row");
                 var field = createEntry == null ? new PropertyField { label = "" } : new VisualElement();
                 field.AddToClassList("zagora-array__field");
-                field.RegisterCallback<ChangeEvent<bool>>(evt =>
-                {
-                    if (evt.target is not Foldout foldout)
-                        return;
-
-                    var details = foldout.contentContainer;
-                    var entryDisclosure = EntryDisclosures.GetValue(details, element => new CollectionDisclosure(element, evt.previousValue));
-                    entryDisclosure.SetExpanded(evt.newValue, animate: true);
-                });
+                field.RegisterCallback<ChangeEvent<bool>>(AnimateFoldoutChange);
                 var remove = ActionButton("−", () =>
                 {
                     if (row.userData is int index)

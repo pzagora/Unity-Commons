@@ -21,6 +21,8 @@ namespace Commons.Editor
                 _internalTMPInspector = CreateEditor(targets, type);
         }
 
+        public override bool UseDefaultMargins() => false;
+
         public override VisualElement CreateInspectorGUI()
         {
             var root = InspectorLayout.Create();

@@ -18,6 +18,8 @@ namespace Commons.Editor
                 _internalEditor = CreateEditor(target, type);
         }
 
+        public override bool UseDefaultMargins() => false;
+
         public override VisualElement CreateInspectorGUI()
         {
             var text = (TextMeshProUGUI)target;

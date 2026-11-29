@@ -7,6 +7,8 @@ namespace Commons.Editor
     [CanEditMultipleObjects]
     internal sealed class NumericTextPresetEditor : UnityEditor.Editor
     {
+        public override bool UseDefaultMargins() => false;
+
         public override VisualElement CreateInspectorGUI()
         {
             var root = InspectorLayout.Create();
@@ -24,6 +26,8 @@ namespace Commons.Editor
     [CanEditMultipleObjects]
     internal sealed class FontPresetEditor : UnityEditor.Editor
     {
+        public override bool UseDefaultMargins() => false;
+
         public override VisualElement CreateInspectorGUI()
         {
             var root = InspectorLayout.Create();

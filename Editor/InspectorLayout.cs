@@ -26,32 +26,53 @@ namespace Commons.Editor
 
         public static VisualElement AddSection(VisualElement root, string title, string preferenceKey = null)
         {
-            if (preferenceKey != null)
-            {
-                var foldout = new Foldout { text = title, value = EditorPrefs.GetBool(preferenceKey, true) };
-                foldout.AddToClassList("zagora-section");
-                foldout.RegisterValueChangedCallback(evt =>
-                {
-                    if (evt.target == foldout)
-                        EditorPrefs.SetBool(preferenceKey, evt.newValue);
-                });
-                var body = new VisualElement();
-                body.AddToClassList("zagora-section__body");
-                foldout.Add(body);
-                root.Add(foldout);
-                return body;
-            }
-
             var section = new VisualElement();
             section.AddToClassList("zagora-section");
-            var heading = new Label(title);
-            heading.AddToClassList("zagora-section__title");
-            section.Add(heading);
             var content = new VisualElement();
             content.AddToClassList("zagora-section__body");
+
+            var expanded = preferenceKey == null || EditorPrefs.GetBool(preferenceKey, true);
+            var rail = preferenceKey == null ? new VisualElement() : new Button();
+            rail.AddToClassList("zagora-section__rail");
+            rail.tooltip = title;
+            var heading = new Label(title);
+            heading.AddToClassList("zagora-section__title");
+            rail.Add(heading);
+            if (rail is Button disclosure)
+            {
+                disclosure.clicked += () =>
+                {
+                    expanded = !expanded;
+                    EditorPrefs.SetBool(preferenceKey, expanded);
+                    ApplyDisclosure();
+                };
+            }
+            rail.RegisterCallback<GeometryChangedEvent>(evt =>
+            {
+                if (!expanded)
+                    return;
+
+                var titleWidth = heading.MeasureTextSize(title, 0, VisualElement.MeasureMode.Undefined,
+                    0, VisualElement.MeasureMode.Undefined).x;
+                if (!float.IsNaN(titleWidth))
+                    rail.style.minHeight = Math.Max(48, titleWidth + 8);
+                heading.style.maxWidth = Math.Max(0, evt.newRect.height - 4);
+            });
+            section.Add(rail);
             section.Add(content);
+            ApplyDisclosure();
             root.Add(section);
             return content;
+
+            void ApplyDisclosure()
+            {
+                section.EnableInClassList("zagora-section--collapsed", !expanded);
+                content.style.display = expanded ? DisplayStyle.Flex : DisplayStyle.None;
+                rail.style.minHeight = StyleKeyword.Null;
+                heading.style.maxWidth = StyleKeyword.Null;
+                if (rail is Button button)
+                    button.tooltip = expanded ? $"Collapse {title}" : $"Expand {title}";
+            }
         }
 
         public static void AddIMGUISection(

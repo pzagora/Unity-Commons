@@ -1,79 +1,166 @@
+/* Rail layout and control styling adapted from LightSide Core's MIT-licensed Inspector.uss.
+   See Third-Party Notices.md at the package root. */
+
 .zagora-inspector {
-    padding: 4px 2px;
+    --zagora-surface: #d6d6d6;
+    --zagora-control: #e0e0e0;
+    --zagora-hover: #ebebeb;
+    --zagora-text: #2a2c30;
+    --zagora-accent: #39573f;
+    --zagora-selected: #c1d8c5;
+    --zagora-selected-text: #263b2a;
+    --unity-cursor-color: var(--zagora-accent);
+    --unity-property-field-label-width-ratio: 0.4;
+    --unity-property-field-label-extra-padding: 0;
+    --unity-property-field-label-base-min-width: 0;
+    --unity-base-field-extra-context-width: 0;
+    padding: 8px 8px 0 8px;
+}
+
+.zagora-inspector.zagora-inspector--dark {
+    --zagora-surface: #3e3e3e;
+    --zagora-control: #303030;
+    --zagora-hover: #393939;
+    --zagora-text: #dcdee1;
+    --zagora-accent: #78af82;
+    --zagora-selected: #78af82;
+    --zagora-selected-text: #282828;
 }
 
 .zagora-inspector .zagora-section {
-    margin: 0 0 5px 0;
-    border-radius: 6px;
-    background-color: #dedfe2;
+    flex-direction: row;
+    min-width: 0;
+    margin-bottom: 4px;
+    border-radius: 8px;
+    background-color: var(--zagora-surface);
+    overflow: hidden;
 }
 
-.zagora-inspector--dark .zagora-section {
-    background-color: #35383d;
-}
-
-.zagora-inspector .zagora-section > .unity-foldout__toggle,
-.zagora-inspector .zagora-section__title {
-    min-height: 25px;
+.zagora-inspector .zagora-section__rail {
+    position: relative;
+    flex-shrink: 0;
+    width: 28px;
+    min-width: 28px;
+    min-height: 48px;
     margin: 0;
-    padding: 3px 8px;
-    border-top-left-radius: 6px;
-    border-top-right-radius: 6px;
-    border-left-width: 3px;
-    border-left-color: #397870;
-    background-color: #d0d4d8;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: var(--zagora-control);
+    overflow: hidden;
+}
+
+.zagora-inspector .zagora-section__title {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    rotate: -90deg;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
     -unity-font-style: bold;
-    -unity-text-align: middle-left;
+    -unity-text-align: middle-center;
+    color: var(--unity-colors-label-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.zagora-inspector--dark .zagora-section > .unity-foldout__toggle,
-.zagora-inspector--dark .zagora-section__title {
-    background-color: #292c31;
-    border-left-color: #75bcad;
-}
-
-.zagora-inspector .zagora-section > .unity-foldout__content {
-    margin-left: 0;
+.zagora-inspector .zagora-section__rail.unity-button:hover > .zagora-section__title,
+.zagora-inspector .zagora-section__rail.unity-button:focus > .zagora-section__title {
+    color: var(--zagora-accent);
 }
 
 .zagora-inspector .zagora-section__body {
-    padding: 5px 8px 7px 8px;
+    flex-grow: 1;
     min-width: 0;
+    padding: 9px 10px 10px 6px;
 }
 
-.zagora-inspector .zagora-action {
-    min-height: 23px;
-    border-radius: 10px;
-    padding: 2px 10px;
+.zagora-inspector .zagora-section--collapsed {
+    flex-direction: column;
 }
 
-.zagora-inspector .zagora-action--primary {
-    background-color: #397870;
-    color: #ffffff;
+.zagora-inspector .zagora-section--collapsed > .zagora-section__rail {
+    width: auto;
+    min-height: 28px;
+}
+
+.zagora-inspector .zagora-section--collapsed .zagora-section__title {
+    position: relative;
+    left: auto;
+    top: auto;
+    translate: 0 0;
+    rotate: 0deg;
+}
+
+.zagora-inspector .unity-base-popup-field__input,
+.zagora-inspector .unity-object-field__input,
+.zagora-inspector .unity-base-text-field__input,
+.zagora-inspector .unity-color-field__input,
+.zagora-inspector .unity-curve-field__input {
+    min-height: 24px;
+    min-width: 0;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 6px;
+    background-color: var(--zagora-control);
+    color: var(--zagora-text);
+}
+
+.zagora-inspector .unity-base-popup-field__input:hover,
+.zagora-inspector .unity-object-field__input:hover,
+.zagora-inspector .unity-base-text-field__input:hover,
+.zagora-inspector .unity-color-field__input:hover,
+.zagora-inspector .unity-curve-field__input:hover {
+    background-color: var(--zagora-hover);
+}
+
+.zagora-inspector .unity-base-text-field__input:focus {
+    border-color: var(--zagora-accent);
+}
+
+.zagora-inspector .zagora-action,
+.zagora-inspector .zagora-toggle {
+    min-height: 24px;
+    margin: 2px 0;
+    padding: 0 6px;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 6px;
+    background-color: var(--zagora-control);
+    color: var(--zagora-accent);
     -unity-font-style: bold;
 }
 
-.zagora-inspector--dark .zagora-action--primary {
-    background-color: #75bcad;
-    color: #142a26;
+.zagora-inspector .zagora-action:hover,
+.zagora-inspector .zagora-toggle:hover {
+    background-color: var(--zagora-hover);
+}
+
+.zagora-inspector .zagora-action:focus,
+.zagora-inspector .zagora-toggle:focus {
+    border-color: var(--zagora-accent);
+}
+
+.zagora-inspector .zagora-action.zagora-action--primary,
+.zagora-inspector .zagora-toggle:checked {
+    background-color: var(--zagora-selected);
+    color: var(--zagora-selected-text);
+}
+
+.zagora-inspector .zagora-toggle > .unity-toggle__label {
+    color: var(--zagora-accent);
+    -unity-font-style: bold;
+}
+
+.zagora-inspector .zagora-toggle:checked > .unity-toggle__label {
+    color: var(--zagora-selected-text);
 }
 
 .zagora-inspector .zagora-hint {
     margin: 3px 0;
     white-space: normal;
     opacity: 0.8;
-}
-
-.zagora-inspector .zagora-toggle {
-    min-height: 22px;
-    padding: 2px 7px;
-    margin: 2px 0;
-    border-radius: 10px;
-    background-color: #d0d4d8;
-    --unity-colors-toggle_checkmark: #28635e;
-}
-
-.zagora-inspector--dark .zagora-toggle {
-    background-color: #292c31;
-    --unity-colors-toggle_checkmark: #75bcad;
 }

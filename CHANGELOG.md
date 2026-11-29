@@ -2,6 +2,12 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this package adheres to Semantic Versioning.
 
+## [4.1.1]
+
+### Fixed
+
+- Bring the shared inspectors closer to LightSide's layout with vertical section labels, neutral panels and compact green-highlighted controls.
+
 ## [4.1.0]
 
 ### Added

@@ -114,8 +114,9 @@ namespace Commons.Editor
 
         public static Toggle Toggle(SerializedProperty property, string label = null, string tooltip = null)
         {
-            var toggle = new Toggle(label ?? property.displayName)
+            var toggle = new Toggle
             {
+                text = label ?? property.displayName,
                 bindingPath = property.propertyPath,
                 tooltip = tooltip ?? property.tooltip
             };

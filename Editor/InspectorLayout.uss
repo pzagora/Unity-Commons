@@ -150,12 +150,34 @@
     color: var(--zagora-selected-text);
 }
 
-.zagora-inspector .zagora-toggle > .unity-toggle__label {
-    color: var(--zagora-accent);
-    -unity-font-style: bold;
+.zagora-inspector .zagora-toggle > .unity-toggle__input {
+    flex-grow: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0 20px;
+    align-items: center;
+    justify-content: center;
 }
 
-.zagora-inspector .zagora-toggle:checked > .unity-toggle__label {
+.zagora-inspector .zagora-toggle .unity-toggle__checkmark {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    margin: 0;
+}
+
+.zagora-inspector .zagora-toggle .unity-toggle__text {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    color: var(--zagora-accent);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.zagora-inspector .zagora-toggle:checked .unity-toggle__text {
     color: var(--zagora-selected-text);
 }
 

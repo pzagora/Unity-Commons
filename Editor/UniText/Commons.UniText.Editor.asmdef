@@ -4,6 +4,7 @@
     "references": [
         "Commons",
         "Commons.UniText",
+        "LightSide.Core",
         "LightSide.UniText",
         "LightSide.UniText.Editor"
     ],

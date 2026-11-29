@@ -3,6 +3,7 @@
     "rootNamespace": "Commons",
     "references": [
         "Commons",
+        "LightSide.Core",
         "LightSide.UniText"
     ],
     "includePlatforms": [],

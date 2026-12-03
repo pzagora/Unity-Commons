@@ -256,6 +256,14 @@
     color: var(--zagora-selected-text);
 }
 
+.zagora-inspector .zagora-toggle .zagora-toggle__icon {
+    --unity-image-tint-color: var(--zagora-accent);
+}
+
+.zagora-inspector .zagora-toggle:checked .zagora-toggle__icon {
+    --unity-image-tint-color: var(--zagora-selected-text);
+}
+
 .zagora-inspector .zagora-hint {
     margin: 3px 0;
     white-space: normal;

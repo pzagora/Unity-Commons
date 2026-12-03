@@ -29,8 +29,20 @@ Requires Unity `6000.0+`. The runtime code (assembly `Commons`) ships in player 
 | **Math** | `Hash.Compute(...)` for order-sensitive composite hash codes. |
 | **Interfaces** | Small contracts — `IService`, `IModule`, `IIndexed` (+ `Indexed`). |
 | **Attributes** | `[Required]`, `[StrongHeader]`, `[LocalizedKey]` inspector/metadata attributes. |
+| **Inspector** | `InspectorLayout` shared inspector styling. Inside it, `[Range]` float and int fields drawn by `PropertyField` use the styled range slider (`InspectorLayout.Range` / `RangeInt`); elsewhere they keep Unity's default slider. |
 | **PlayerPrefs** | `ATargetedPlayerPrefs` base for namespaced, typed preference access. |
 | **Text** | `StyleLinkedTMP`, reusable TMP `FontPreset` assets, optional `NumericTextPreset` formatting, and UniText-aware extensions when UniText is installed. |
+
+### Safe area
+
+Place `SafeArea` on a root screen-space Canvas to read its normalized `Bounds` while the Canvas
+continues to cover the screen. To fit content automatically, place it on a child container whose parent spans the screen. Select the edges to respect in the
+Inspector. Keep full-bleed backgrounds in siblings outside that container. `SafeArea` updates its anchors
+when the device safe area, screen dimensions, or selected edges change. By default, the switches refer to the current screen edges.
+Enable **Follow Device Rotation** to select physical edges as seen in upright portrait. A selected Top
+edge then maps to Left in Landscape Left, Right in Landscape Right, and Bottom in upside-down portrait.
+Unity supplies the safe rectangle for the current orientation. In Device Simulator the
+Inspector reports the simulated device's safe rectangle and screen dimensions as width by height in pixels.
 
 ### Text backend selection
 

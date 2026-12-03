@@ -4,6 +4,7 @@ using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Screen = UnityEngine.Device.Screen;
 
 namespace Commons.Editor
 {
@@ -17,15 +18,20 @@ namespace Commons.Editor
         {
             var root = InspectorLayout.Create();
             var section = InspectorLayout.AddSection(root, "Safe Area");
+            var followRotation = serializedObject.FindProperty(SafeArea.NameOfFollowDeviceRotation());
+            section.Add(InspectorLayout.Field(followRotation, "Follow Device Rotation"));
             var conform = serializedObject.FindProperty(SafeArea.NameOfConform());
             var toggles = new Dictionary<RectEdge, Toggle>();
             var selector = new VisualElement { style = { alignSelf = Align.Center, width = Length.Percent(100), maxWidth = 240 } };
+            var edgeHint = InspectorLayout.Hint("");
+            section.Add(edgeHint);
             section.Add(selector);
             AddRow(RectEdge.None, RectEdge.Top, RectEdge.None);
             AddRow(RectEdge.Left, RectEdge.None, RectEdge.Right);
             AddRow(RectEdge.None, RectEdge.Bottom, RectEdge.None);
             var description = InspectorLayout.Hint("");
             section.Add(description);
+            section.TrackPropertyValue(followRotation, _ => RefreshEdges());
             section.TrackPropertyValue(conform, _ => RefreshEdges());
             section.schedule.Execute(RefreshScreen).Every(250);
             RefreshEdges();
@@ -66,6 +72,12 @@ namespace Commons.Editor
 
             void RefreshEdges()
             {
+                edgeHint.text = followRotation.hasMultipleDifferentValues
+                    ? "The selection uses different edge reference frames."
+                    : followRotation.boolValue
+                        ? "Select device edges as seen in upright portrait. They follow the device when the screen rotates."
+                        : "Select edges of the screen in its current orientation.";
+
                 foreach (var (edge, toggle) in toggles)
                 {
                     toggle.SetValueWithoutNotify(((RectEdge)conform.intValue & edge) != 0);
@@ -74,14 +86,16 @@ namespace Commons.Editor
             }
 
             void RefreshScreen()
-            {
-                var area = Screen.safeArea;
-                var full = area.x == 0f && area.y == 0f &&
-                    Mathf.Approximately(area.width, Screen.width) && Mathf.Approximately(area.height, Screen.height);
-                description.text = full
-                    ? "No safe-area inset in the current view. Open Window ▸ General ▸ Device Simulator to preview an inset."
-                    : $"Current safe area: ({area.x:0}, {area.y:0}) {area.width:0}×{area.height:0} of {Screen.width}×{Screen.height}.";
-            }
+                => description.text = DescribeSafeArea(Screen.safeArea, Screen.width, Screen.height);
+        }
+
+        private static string DescribeSafeArea(Rect area, int width, int height)
+        {
+            var full = area.x == 0f && area.y == 0f &&
+                Mathf.Approximately(area.width, width) && Mathf.Approximately(area.height, height);
+            return full
+                ? "No safe-area inset in the current view. Open Window > General > Device Simulator to preview an inset."
+                : $"Current safe area: ({area.x:0}, {area.y:0}) {area.width:0} \u00D7 {area.height:0} of {width} \u00D7 {height}.";
         }
     }
 }

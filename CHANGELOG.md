@@ -2,6 +2,21 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this package adheres to Semantic Versioning.
 
+## [4.2.0]
+
+### Added
+
+- `[Range]` float and int fields drawn by `PropertyField` inside `InspectorLayout` inspectors use the styled range slider automatically; outside them they keep Unity's default slider.
+- `InspectorLayout.RangeInt` creates the styled range slider for integer properties.
+- `SafeArea.Bounds` exposes the normalized inset rectangle. A root screen-space Canvas retains its full dimensions while child containers continue to fit their anchors.
+- Safe Area supports **Follow Device Rotation** to apply portrait-relative edge selections in the current screen orientation.
+
+### Fixed
+
+- The Safe Area inspector displays a multiplication sign between dimensions and a readable Device Simulator menu path.
+- Safe Area reads the simulated device's safe rectangle and screen dimensions together when calculating anchors and displaying the Inspector readout. Changing an edge toggle also refreshes the anchors.
+- Icons inside `InspectorLayout` toggle buttons marked with the `zagora-toggle__icon` class use the toggle label colours, including the checked state.
+
 ## [4.1.5]
 
 ### Fixed

@@ -411,6 +411,16 @@ namespace Commons.Editor
         public static Slider Range(string label, float minimum, float maximum)
             => AlignField(new InspectorRangeSlider(label, minimum, maximum));
 
+        public static SliderInt RangeInt(SerializedProperty property, int minimum, int maximum)
+            => AlignField(new InspectorRangeSliderInt(property.displayName, minimum, maximum)
+            {
+                bindingPath = property.propertyPath,
+                tooltip = property.tooltip
+            });
+
+        public static SliderInt RangeInt(string label, int minimum, int maximum)
+            => AlignField(new InspectorRangeSliderInt(label, minimum, maximum));
+
         private static void AddTooltips(VisualElement root)
         {
             var tooltip = new VisualElement { pickingMode = PickingMode.Ignore };

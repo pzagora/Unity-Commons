@@ -31,7 +31,7 @@ Requires Unity `6000.0+`. The runtime code (assembly `Commons`) ships in player 
 | **Attributes** | `[Required]`, `[StrongHeader]`, `[LocalizedKey]` inspector/metadata attributes. |
 | **Inspector** | `InspectorLayout` shared inspector styling. Inside it, `[Range]` float and int fields drawn by `PropertyField` use the styled range slider (`InspectorLayout.Range` / `RangeInt`); elsewhere they keep Unity's default slider. |
 | **PlayerPrefs** | `ATargetedPlayerPrefs` base for namespaced, typed preference access. |
-| **Text** | `StyleLinkedTMP`, reusable TMP `FontPreset` assets, optional `NumericTextPreset` formatting, and UniText-aware extensions when UniText is installed. |
+| **Text** | `StyleLinkedTMP`, reusable TMP `FontPreset` assets, `TextFormat` assets such as `NumericTextFormat`, and `FormattedUniText` plus UniText-aware extensions when UniText is installed. |
 
 ### Safe area
 
@@ -53,12 +53,29 @@ required uGUI package. No scripting define symbols are needed, and only one back
 UniText already provides native font and style presets, so Commons deliberately does not add a parallel
 `StyleLinkedUniText` or UniText `FontPreset`. `StyleLinkedTMP` and `FontPreset` remain TMP-backend compatibility APIs.
 
-### Styled and numeric text
+### Styled and formatted text
 
-`StyleLinkedTMP` remains a general-purpose styled TextMeshPro component. Assigning a `NumericTextPreset` is optional:
-ordinary string and localized bindings ignore it. Numeric MVVM bindings use it to format a value or range with shared
-mode, precision, prefix and suffix settings. Create presets from **Assets ▸ Create ▸ Scriptable Objects ▸ Text ▸ Numeric
-Text Preset**.
+`StyleLinkedTMP` remains a general-purpose styled TextMeshPro component. With UniText installed, `FormattedUniText` is
+the UniText counterpart for formatting; fonts and styles stay in UniText's own presets.
+
+Both components carry an optional `TextFormat` asset. `SetValue(value)` and `SetRange(value, maximum)` write every value
+through it, and MVVM text bindings (string, numeric, range and localized) use them, so each new value is formatted.
+A format formats a value type when it implements `ITextFormat<T>` (or `IRangeTextFormat<T>` for ranges). Without a
+format, or with one that does not handle the value type, the value is shown unchanged. On any other `UniTextBase`,
+`SetFormatted` and `SetFormattedRange` write the value unchanged.
+
+Formatting uses `TextCulture.Current`, so decimal and group separators follow the app's language instead of only the
+device. It starts as the device culture; set it with `TextCulture.Set`, usually from
+`TextCulture.ForLanguage(languageCode)`, which keeps the device's regional settings when the device language matches
+and otherwise uses the culture for that language. MVVM Localization does this on startup and on every language change.
+When the culture changes, `FormattedUniText` and `StyleLinkedTMP` format their last value again.
+
+`NumericTextFormat` formats numbers and ranges with shared mode, precision, prefix and suffix settings. Create it from
+**Assets ▸ Create ▸ Scriptable Objects ▸ Text ▸ Numeric Text Format**. New formats derive from `TextFormat` and
+implement `ITextFormat<T>` for the value types they support.
+
+Use **Convert to FormattedUniText** in the UniText inspector to change a `UniText` into a `FormattedUniText` while
+keeping its serialized state.
 
 Use **Convert to StyleLinkedTMP** from the dedicated **Style-Linked Text** inspector panel or the component context menu
 to preserve its complete TMP serialized state while changing the component type. This tool belongs to Commons and does
@@ -118,8 +135,8 @@ Runtime/
   Math/          Hash
   Mono/          ValidatedMonoBehaviour base class
   PlayerPrefs/   Targeted PlayerPrefs base
-  Text/          StyleLinkedTMP, NumericTextPreset
-  UniText/       UniText extensions (when installed)
+  Text/          StyleLinkedTMP, TextFormat, NumericTextFormat
+  UniText/       FormattedUniText and UniText extensions (when installed)
   UI/            SafeArea, RectEdge
 Editor/          Commons.Editor assembly: Editor-only drawers, inspectors and helpers
 Tests/           EditMode tests

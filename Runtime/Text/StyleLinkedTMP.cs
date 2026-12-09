@@ -13,26 +13,26 @@ namespace Commons
     public class StyleLinkedTMP : TextMeshProUGUI
     {
         [SerializeField] private FontPreset fontSetting;
-        [SerializeField] private NumericTextPreset numericTextPreset;
+        [SerializeField] private TextFormat format;
+
+        private readonly FormattedTextValue _value = new();
 
         public FontPreset FontSetting
             => fontSetting;
 
-        public NumericTextPreset NumericTextPreset
-            => numericTextPreset;
+        public TextFormat Format
+            => format;
 
-        public void SetNumericValue(float value)
+        public void SetValue<T>(T value)
         {
-            text = numericTextPreset != null
-                ? numericTextPreset.Format(value)
-                : value.ToString();
+            _value.Set(value);
+            Render();
         }
 
-        public void SetNumericRange(float value, float maximum)
+        public void SetRange<T>(T value, T maximum)
         {
-            text = numericTextPreset != null
-                ? numericTextPreset.Format(value, maximum)
-                : value.ToString();
+            _value.SetRange(value, maximum);
+            Render();
         }
 
         protected override void Awake()
@@ -51,6 +51,15 @@ namespace Commons
         {
             base.OnEnable();
             ApplyPreset();
+            TextCulture.Changed += OnCultureChanged;
+            if (_value.HasValue && !Equals(_value.RenderedCulture, TextCulture.Current))
+                Render();
+        }
+
+        protected override void OnDisable()
+        {
+            TextCulture.Changed -= OnCultureChanged;
+            base.OnDisable();
         }
 
 #if UNITY_EDITOR
@@ -72,6 +81,15 @@ namespace Commons
             font = fontSetting.fontAsset;
             SetAllDirty();
         }
+
+        private void OnCultureChanged()
+        {
+            if (_value.HasValue)
+                Render();
+        }
+
+        private void Render()
+            => text = _value.Render(format);
 
         private void ApplyPreset()
         {

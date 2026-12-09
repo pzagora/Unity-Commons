@@ -3,9 +3,9 @@ using UnityEngine.UIElements;
 
 namespace Commons.Editor
 {
-    [CustomEditor(typeof(NumericTextPreset))]
+    [CustomEditor(typeof(NumericTextFormat))]
     [CanEditMultipleObjects]
-    internal sealed class NumericTextPresetEditor : UnityEditor.Editor
+    internal sealed class NumericTextFormatEditor : UnityEditor.Editor
     {
         public override bool UseDefaultMargins() => false;
 

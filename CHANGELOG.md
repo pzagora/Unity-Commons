@@ -2,6 +2,22 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this package adheres to Semantic Versioning.
 
+## [4.3.0]
+
+### Added
+
+- `TextFormat`, a base asset for text formats, with `ITextFormat<T>` and `IRangeTextFormat<T>` for the value types a format handles. `TextFormat.Apply` and `ApplyRange` format a value, or show it unchanged when there is no format or the format does not handle its type.
+- `FormattedUniText`, a `UniText` with an optional `TextFormat` that `SetValue` and `SetRange` write through, with its inspector and a **Convert to FormattedUniText** tool.
+- `SetFormatted` and `SetFormattedRange` on `UniTextBase` route through a `FormattedUniText`'s format and write the value unchanged on other UniText components.
+- `TextCulture` holds the culture text formats use. It starts as the device culture; `Set` changes it and raises `Changed`. `ForLanguage(code)` returns the device culture when its language matches the code, keeping the device's regional settings, and otherwise the culture for the code.
+- `FormattedTextValue` remembers the last value or range written to a text so it can be formatted again. `FormattedUniText` and `StyleLinkedTMP` use it to re-render when `TextCulture` changes, including while they were disabled.
+
+### Changed
+
+- **Breaking:** `NumericTextPreset` is renamed to `NumericTextFormat` and derives from `TextFormat`. Existing assets keep working.
+- **Breaking:** `ITextFormat<T>.Format` and `IRangeTextFormat<T>.Format` take an `IFormatProvider`. `TextFormat.Apply` and `ApplyRange` pass `TextCulture.Current` unless a provider is given, and values without a format are written with it too. `NumericTextFormat` formats numbers with that culture instead of the device culture.
+- **Breaking:** `StyleLinkedTMP` carries an optional `TextFormat` instead of a `NumericTextPreset`, applied to every value: `SetValue` and `SetRange` replace `SetNumericValue` and `SetNumericRange`. Reassign existing numeric presets to the new **Format** field.
+
 ## [4.2.0]
 
 ### Added

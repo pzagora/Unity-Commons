@@ -1,12 +1,10 @@
+using System;
 using UnityEngine;
 
 namespace Commons
 {
-    [CreateAssetMenu(
-        fileName = "NumericTextPreset",
-        menuName = "Scriptable Objects/Text/Numeric Text Preset"
-    )]
-    public sealed class NumericTextPreset : ScriptableObject
+    [CreateAssetMenu(fileName = "NumericTextFormat", menuName = "Scriptable Objects/Text/Numeric Text Format")]
+    public sealed class NumericTextFormat : TextFormat, ITextFormat<float>, IRangeTextFormat<float>
     {
         [SerializeField] private NumericTextMode mode;
         [SerializeField] private NumericTextPrecision precision = NumericTextPrecision.TwoDecimals;
@@ -33,38 +31,45 @@ namespace Commons
             => suffix;
 
         public string Format(float value)
+            => Format(value, TextCulture.Current);
+
+        public string Format(float value, float maximum)
+            => Format(value, maximum, TextCulture.Current);
+
+        public string Format(float value, IFormatProvider provider)
         {
             var formattedValue = mode switch
             {
-                NumericTextMode.Percentage => FormatNumber(value * PERCENT_MULTIPLIER),
-                _ => FormatNumber(value)
+                NumericTextMode.Percentage => FormatNumber(value * PERCENT_MULTIPLIER, provider),
+                _ => FormatNumber(value, provider)
             };
 
             return AddAffixes(formattedValue);
         }
 
-        public string Format(float value, float maximum)
+        public string Format(float value, float maximum, IFormatProvider provider)
         {
             var formattedValue = mode switch
             {
                 NumericTextMode.Percentage => FormatNumber(
                     Mathf.Approximately(maximum, 0f)
                         ? 0f
-                        : value / maximum * PERCENT_MULTIPLIER
+                        : value / maximum * PERCENT_MULTIPLIER,
+                    provider
                 ),
                 NumericTextMode.Fraction => string.Concat(
-                    FormatNumber(value),
+                    FormatNumber(value, provider),
                     FRACTION_SEPARATOR,
-                    FormatNumber(maximum)
+                    FormatNumber(maximum, provider)
                 ),
-                _ => FormatNumber(value)
+                _ => FormatNumber(value, provider)
             };
 
             return AddAffixes(formattedValue);
         }
 
-        private string FormatNumber(float value)
-            => value.ToString(GetNumberFormat());
+        private string FormatNumber(float value, IFormatProvider provider)
+            => value.ToString(GetNumberFormat(), provider);
 
         private string AddAffixes(string value)
             => string.Concat(prefix ?? DEFAULT_AFFIX, value, suffix ?? DEFAULT_AFFIX);

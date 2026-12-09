@@ -4,13 +4,13 @@ using UnityEngine;
 
 namespace Commons.Tests
 {
-    public sealed class NumericTextPresetTests
+    public sealed class NumericTextFormatTests
     {
-        private NumericTextPreset _preset;
+        private NumericTextFormat _preset;
 
         [SetUp]
         public void SetUp()
-            => _preset = ScriptableObject.CreateInstance<NumericTextPreset>();
+            => _preset = ScriptableObject.CreateInstance<NumericTextFormat>();
 
         [TearDown]
         public void TearDown()

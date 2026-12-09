@@ -12,8 +12,6 @@ namespace Commons.Editor
     {
         private UnityEditor.Editor _internalTMPInspector;
 
-        protected virtual bool ShowNumericFormatting => true;
-
         private void OnEnable()
         {
             var type = Type.GetType("TMPro.EditorUtilities.TMP_EditorPanelUI, Unity.TextMeshPro.Editor");
@@ -37,12 +35,9 @@ namespace Commons.Editor
             font.schedule.Execute(RefreshFont).Every(250);
             RefreshFont();
 
-            if (ShowNumericFormatting)
-            {
-                var numeric = InspectorLayout.AddSection(root, "Numeric Formatting");
-                numeric.Add(InspectorLayout.Field(serializedObject.FindProperty("numericTextPreset")));
-                numeric.Add(InspectorLayout.Hint("Optional. Normal and localized string bindings ignore numeric formatting."));
-            }
+            var formatting = InspectorLayout.AddSection(root, "Formatting");
+            formatting.Add(InspectorLayout.Field(serializedObject.FindProperty("format")));
+            formatting.Add(InspectorLayout.Hint("Optional. Applied to every value bound to this text, including localized text. Leave empty to show values unchanged."));
 
             if (_internalTMPInspector == null)
                 root.Add(new HelpBox("TMP Editor not found. Falling back to default inspector.", HelpBoxMessageType.Warning));

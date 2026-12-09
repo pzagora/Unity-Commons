@@ -5,6 +5,7 @@
         "Commons",
         "Commons.UniText",
         "LightSide.Core",
+        "LightSide.Core.Editor",
         "LightSide.UniText",
         "LightSide.UniText.Editor"
     ],

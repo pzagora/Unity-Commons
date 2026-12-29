@@ -28,7 +28,7 @@ Requires Unity `6000.0+`. The runtime code (assembly `Commons`) ships in player 
 | **Helpers** | `Safe` (condition-guarded call / get / set) and `Wait.UntilApproximately` (await a float value approaching a target). |
 | **Math** | `Hash.Compute(...)` for order-sensitive composite hash codes. |
 | **Interfaces** | Small contracts — `IService`, `IModule`, `IIndexed` (+ `Indexed`). |
-| **Attributes** | `[Required]`, `[StrongHeader]`, `[LocalizedKey]` inspector/metadata attributes. |
+| **Attributes** | `[Required]`, `[StrongHeader]` inspector attributes. |
 | **Inspector** | `InspectorLayout` shared inspector styling. Inside it, `[Range]` float and int fields drawn by `PropertyField` use the styled range slider (`InspectorLayout.Range` / `RangeInt`); elsewhere they keep Unity's default slider. |
 | **PlayerPrefs** | `ATargetedPlayerPrefs` base for namespaced, typed preference access. |
 | **Text** | `StyleLinkedTMP`, reusable TMP `FontPreset` assets, `TextFormat` assets such as `NumericTextFormat`, and `FormattedUniText` plus UniText-aware extensions when UniText is installed. |
